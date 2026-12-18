@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Заказы кафе</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #1f2937; }
+    .wrap { max-width: 1000px; margin: 24px auto; padding: 0 16px; display: grid; gap: 20px; grid-template-columns: 1fr 1fr; }
+    .card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+    .item, .order { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eef0f3; gap: 12px; }
+    button { cursor: pointer; border: 0; border-radius: 8px; padding: 8px 12px; background: #111827; color: #fff; }
+    select, input { padding: 8px; border: 1px solid #d1d5db; border-radius: 8px; }
+    .badge { font-size: 12px; padding: 4px 8px; border-radius: 999px; background: #e5e7eb; }
+    .row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    @media (max-width: 760px) { .wrap { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card">
+      <h2>Меню</h2>
+      <div id="menu"></div>
+
+      <h3>Текущий заказ</h3>
+      <div id="cart"></div>
+      <div class="row">
+        <input id="tableInput" placeholder="Стол или самовывоз" />
+        <button id="createOrderBtn">Оформить заказ</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Заказы на кухне / кассе</h2>
+      <div id="orders"></div>
+    </section>
+  </div>
+
+  <script>
+    const MENU = [
+      { id: 1, name: "Капучино", price: 14 },
+      { id: 2, name: "Круассан", price: 12 },
+      { id: 3, name: "Сэндвич с курицей", price: 24 }
+    ];
+    const STATUSES = ["Новый", "Готовится", "Готов", "Выдан"];
+
+    let cart = [];
+    let orders = JSON.parse(localStorage.getItem("cafe_orders") || "[]");
+
+    const saveOrders = () => localStorage.setItem("cafe_orders", JSON.stringify(orders));
+
+    function renderMenu() {
+      const el = document.getElementById("menu");
+      el.innerHTML = MENU.map(item => `
+        <div class="item">
+          <div><strong>${item.name}</strong> — ${item.price}</div>
+          <button onclick="addToCart(${item.id})">+ В заказ</button>
+        </div>
+      `).join("");
+    }
+
+    function addToCart(id) {
+      const dish = MENU.find(m => m.id === id);
+      const existing = cart.find(c => c.id === id);
+      existing ? existing.qty++ : cart.push({ ...dish, qty: 1 });
+      renderCart();
+    }
+
+    function renderCart() {
+      const el = document.getElementById("cart");
+      if (!cart.length) return (el.innerHTML = "<p>Корзина пуста</p>");
+      const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      el.innerHTML = cart.map(i => `<div class="item"><span>${i.name} × ${i.qty}</span><span>${i.price * i.qty}</span></div>`).join("")
+        + `<p><strong>Итого: ${total}</strong></p>`;
+    }
+
+    function renderOrders() {
+      const el = document.getElementById("orders");
+      if (!orders.length) return (el.innerHTML = "<p>Заказов пока нет</p>");
+      el.innerHTML = orders.map(o => `
+        <div class="order">
+          <div>
+            <strong>#${o.id}</strong> · ${o.table || "Без стола"}<br />
+            <small>${o.items.map(i => `${i.name} ×${i.qty}`).join(", ")}</small>
+          </div>
+          <div>
+            <span class="badge">${o.status}</span>
+            <select onchange="setStatus(${o.id}, this.value)">
+              ${STATUSES.map(s => `<option ${s === o.status ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function setStatus(id, status) {
+      const order = orders.find(o => o.id === id);
+      if (order) { order.status = status; saveOrders(); renderOrders(); }
+    }
+
+    document.getElementById("createOrderBtn").addEventListener("click", () => {
+      if (!cart.length) return;
+      const table = document.getElementById("tableInput").value.trim();
+      orders.unshift({ id: Date.now() % 10000, table, items: [...cart], status: "Новый" });
+      cart = [];
+      document.getElementById("tableInput").value = "";
+      saveOrders();
+      renderCart();
+      renderOrders();
+    });
+
+    renderMenu();
+    renderCart();
+    renderOrders();
+  </script>
+</body>
+</html>
