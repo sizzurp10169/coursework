@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Заказы кафе</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #1f2937; }
+    body { font-family: system-ui, sans-serif; margin: 0; background: #E7B53B; color: #1f2937; }
     .wrap { max-width: 1000px; margin: 24px auto; padding: 0 16px; display: grid; gap: 20px; grid-template-columns: 1fr 1fr; }
-    .card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+    .card { background: #C5AF91; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
     .item, .order { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eef0f3; gap: 12px; }
     button { cursor: pointer; border: 0; border-radius: 8px; padding: 8px 12px; background: #111827; color: #fff; }
     select, input { padding: 8px; border: 1px solid #d1d5db; border-radius: 8px; }
@@ -38,19 +38,26 @@
 
   <script>
     const MENU = [
-      { id: 1, name: "Капучино", price: 14 },
-      { id: 2, name: "Круассан", price: 12 },
-      { id: 3, name: "Сэндвич с курицей", price: 24 }
-    ];
-    const STATUSES = ["Новый", "Готовится", "Готов", "Выдан"];
+      { id: 1, name: "Сэндвич с курицей", price: 24 },
+      { id: 2, name: "Чизбургер", price: 24 },
+      { id: 3, name: "Хот-Дог", price: 24 },
+      { id: 4, name: "Буррито", price: 24 },
+      { id: 5, name: "Круассан", price: 12 },
+      { id: 6, name: "Мороженое Binder's Popsicles", price: 12 },
+      { id: 7, name: "Пирожеое", price: 12 },
+      { id: 8, name: "Капучино", price: 14 },
+      { id: 9, name: "Чай", price: 14 },
+      { id: 10, name: "Лимонад", price: 14 }
+    ]
+    const STATUSES = ["Новый", "Готовится", "Готов", "Выдан"]
 
     let cart = [];
-    let orders = JSON.parse(localStorage.getItem("cafe_orders") || "[]");
+    let orders = JSON.parse(localStorage.getItem("cafe_orders") || "[]")
 
-    const saveOrders = () => localStorage.setItem("cafe_orders", JSON.stringify(orders));
+    const saveOrders = () => localStorage.setItem("cafe_orders", JSON.stringify(orders))
 
     function renderMenu() {
-      const el = document.getElementById("menu");
+      const el = document.getElementById("menu")
       el.innerHTML = MENU.map(item => `
         <div class="item">
           <div><strong>${item.name}</strong> — ${item.price}</div>
@@ -61,22 +68,22 @@
 
     function addToCart(id) {
       const dish = MENU.find(m => m.id === id);
-      const existing = cart.find(c => c.id === id);
-      existing ? existing.qty++ : cart.push({ ...dish, qty: 1 });
+      const existing = cart.find(c => c.id === id)
+      existing ? existing.qty++ : cart.push({ ...dish, qty: 1 })
       renderCart();
     }
 
     function renderCart() {
       const el = document.getElementById("cart");
-      if (!cart.length) return (el.innerHTML = "<p>Корзина пуста</p>");
-      const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      if (!cart.length) return (el.innerHTML = "<p>Корзина пуста</p>")
+      const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0)
       el.innerHTML = cart.map(i => `<div class="item"><span>${i.name} × ${i.qty}</span><span>${i.price * i.qty}</span></div>`).join("")
-        + `<p><strong>Итого: ${total}</strong></p>`;
+        + `<p><strong>Итого: ${total}</strong></p>`
     }
 
     function renderOrders() {
-      const el = document.getElementById("orders");
-      if (!orders.length) return (el.innerHTML = "<p>Заказов пока нет</p>");
+      const el = document.getElementById("orders")
+      if (!orders.length) return (el.innerHTML = "<p>Заказов пока нет</p>")
       el.innerHTML = orders.map(o => `
         <div class="order">
           <div>
@@ -90,7 +97,7 @@
             </select>
           </div>
         </div>
-      `).join("");
+      `).join("")
     }
 
     function setStatus(id, status) {
@@ -100,18 +107,18 @@
 
     document.getElementById("createOrderBtn").addEventListener("click", () => {
       if (!cart.length) return;
-      const table = document.getElementById("tableInput").value.trim();
-      orders.unshift({ id: Date.now() % 10000, table, items: [...cart], status: "Новый" });
-      cart = [];
-      document.getElementById("tableInput").value = "";
-      saveOrders();
-      renderCart();
-      renderOrders();
+      const table = document.getElementById("tableInput").value.trim()
+      orders.unshift({ id: Date.now() % 10000, table, items: [...cart], status: "Новый" })
+      cart = []
+      document.getElementById("tableInput").value = ""
+      saveOrders()
+      renderCart()
+      renderOrders()
     });
 
-    renderMenu();
-    renderCart();
-    renderOrders();
+    renderMenu()
+    renderCart()
+    renderOrders()
   </script>
 </body>
 </html>
